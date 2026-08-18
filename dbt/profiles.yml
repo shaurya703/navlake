@@ -1,0 +1,22 @@
+# Two targets, one project. The SQL is identical; only the engine changes.
+#   dbt build --target local   -> DuckDB over the Parquet in lake/
+#   dbt build --target gcp     -> BigQuery over the same Parquet in GCS
+navlake:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH') }}"
+      schema: "{{ env_var('BQ_DATASET_ANALYTICS', 'navlake_analytics') }}"
+      threads: 4
+
+    gcp:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: "{{ env_var('BQ_DATASET_ANALYTICS', 'navlake_analytics') }}"
+      location: "{{ env_var('BQ_LOCATION', 'asia-south1') }}"
+      threads: 4
+      priority: interactive
+      # Fail rather than quietly scan (and bill for) more than expected.
+      maximum_bytes_billed: 10000000000

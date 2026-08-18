@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# The lake. Raw payloads are ~300MB and regenerable from the API; curated
+# Parquet and the DuckDB file are both derived. None of it belongs in git.
+lake/
+
+.airflow/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/package-lock.yml
+
+# Terraform state holds resource IDs and should never be committed from a laptop.
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+*.log

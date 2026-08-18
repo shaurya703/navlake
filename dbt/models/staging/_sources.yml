@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: navlake_raw
+    description: >
+      Curated Parquet produced by the Spark job, registered in the warehouse by
+      jobs/load_warehouse.py. dbt never reads a file path directly.
+    schema: navlake_raw
+    tables:
+      - name: fact_nav
+        description: One row per (scheme_code, nav_date). ~6.9M rows.
+        columns:
+          - name: scheme_code
+            tests: [not_null]
+          - name: nav_date
+            tests: [not_null]
+          - name: nav
+            tests: [not_null]
+
+      - name: dim_scheme
+        description: Scheme metadata for schemes whose NAV history was ingested.
+        columns:
+          - name: scheme_code
+            tests: [not_null, unique]
+
+      - name: scheme_universe
+        description: The full AMFI scheme list (~37k), the input to plan pairing.
+        columns:
+          - name: scheme_code
+            tests: [not_null, unique]

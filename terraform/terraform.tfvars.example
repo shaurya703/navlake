@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars and fill in. Bucket names are globally unique across
+# all of GCS, so prefix with something of your own.
+project_id  = "my-gcp-project-id"
+bucket_name = "navlake-lake-my-unique-suffix"
+region      = "asia-south1"
+bq_location = "asia-south1"

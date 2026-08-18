@@ -1,0 +1,27 @@
+name: navlake
+version: "1.0.0"
+config-version: 2
+profile: navlake
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # A pair needs at least this much overlapping history before its return gap
+  # means anything. Two years is the threshold the original study used.
+  min_window_years: 2.0
+  # Drag beyond this is not a commission, it is a data artefact (a plan that
+  # changed its NAV basis, a stale series). Flagged, not silently dropped.
+  implausible_drag_pp: 10.0
+
+models:
+  navlake:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table

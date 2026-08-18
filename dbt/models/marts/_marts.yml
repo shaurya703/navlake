@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: fct_plan_drag
+    description: >
+      One row per fund pair: the annualised return gap between its Direct and
+      Regular Growth plans over their common window. Positive drag_pp means the
+      Direct plan earned more, i.e. that gap is the commission the Regular
+      investor paid.
+    columns:
+      - name: base_key
+        description: Normalised match key. The grain of this table.
+        tests:
+          - not_null
+          - unique
+      - name: direct_code
+        tests:
+          - not_null
+          - relationships:
+              to: source('navlake_raw', 'scheme_universe')
+              field: scheme_code
+      - name: regular_code
+        tests:
+          - not_null
+          - relationships:
+              to: source('navlake_raw', 'scheme_universe')
+              field: scheme_code
+      - name: drag_pp
+        tests: [not_null]
+      - name: window_years
+        description: Length of the comparable window; never below the configured floor.
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 2.0
+              inclusive: true
+      - name: broad_category
+        tests:
+          - accepted_values:
+              values: ['Equity', 'Debt', 'Hybrid', 'Other/Index']
+              config:
+                severity: warn
+
+  - name: agg_category_drag
+    columns:
+      - name: broad_category
+        tests: [not_null, unique]
+      - name: fund_count
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
+              inclusive: true
+
+  - name: agg_fund_house_drag
+    columns:
+      - name: fund_house
+        tests: [not_null, unique]
