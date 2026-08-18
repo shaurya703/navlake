@@ -19,3 +19,4 @@ terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/terraform.tfvars
 *.log
+dbt/.user.yml
